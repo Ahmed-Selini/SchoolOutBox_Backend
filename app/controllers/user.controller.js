@@ -1,5 +1,6 @@
 const db = require("../models");
 const User = db.user;
+const Role = db.roles
 const bcrypt = require("bcryptjs");
 const sendEmail = require("../config/nodeMail.config");
 
@@ -15,6 +16,7 @@ exports.createUser = async (req, res) => {
     if (!firstName || !lastName || !cin || !email || !phoneNum || !userName || !password) {
       return res.status(400).send({ message: "Tous les champs obligatoires doivent être remplis." });
     }
+
 
     const profileImage = req.file ? req.file.path : null;
 
@@ -40,20 +42,27 @@ exports.createUser = async (req, res) => {
 // UPDATE USER
 exports.updateUser = async (req, res) => {
   try {
-    const { userName, firstName, lastName, cin, email, phoneNum, password } = req.body;
+    const { userName, firstName, lastName, cin, email, phoneNum, password, role } = req.body;
 
-    if (!firstName || !lastName || !cin || !email || !phoneNum || !userName || !password) {
-      return res.status(400).send({ message: "Tous les champs obligatoires doivent être remplis." });
+    if (!firstName || !lastName || !cin || !email || !phoneNum || !userName || !password || !role) {
+      return res.status(400).send({ message: "All required fields must be filled." });
     }
 
     const user_id = req.params.id;
     const user = await User.findOne({ where: { userId: user_id } });
 
     if (!user) {
-      return res.status(404).send({ message: "Utilisateur non trouvé" });
+      return res.status(404).send({ message: "User not found" });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // 🧠 Vérifie si le mot de passe est déjà hashé
+    let finalPassword = password;
+    const bcryptRegex = /^\$2[aby]\$.{56}$/;
+
+    if (!bcryptRegex.test(password)) {
+      // si ce n’est PAS un hash bcrypt => on hash
+      finalPassword = await bcrypt.hash(password, 10);
+    }
 
     const updatedData = {
       userName,
@@ -62,7 +71,7 @@ exports.updateUser = async (req, res) => {
       cin,
       email,
       phoneNum,
-      password: hashedPassword,
+      password: finalPassword,
     };
 
     if (req.file) {
@@ -71,14 +80,31 @@ exports.updateUser = async (req, res) => {
 
     await User.update(updatedData, { where: { userId: user_id } });
 
-    await sendEmail(user.email, "Mise à jour du compte",
-      `Bonjour ${user.firstName},\n\nVotre compte a été mis à jour avec succès.`);
+    // 🔁 Update role association
+    const roleData = await Role.findOne({ where: { roleName: role } });
 
-    res.status(200).send({ message: "Utilisateur mis à jour avec succès ! Un e-mail de confirmation a été envoyé." });
+    if (!roleData) {
+      return res.status(400).send({ message: "Role not found" });
+    }
+
+    await user.setRoles([roleData.roleId]);
+
+    // ✅ Email confirmation
+    await sendEmail(
+      user.email,
+      "Account Update",
+      `Hello ${user.firstName},\n\nYour account has been successfully updated.`
+    );
+
+    res.status(200).send({
+      message: "User successfully updated! A confirmation email has been sent.",
+    });
+
   } catch (error) {
     res.status(500).send({ message: error.message });
   }
 };
+
 
 
 // Bloquer/Débloquer un utilisateur
@@ -117,9 +143,14 @@ exports.deleteUser = async (req, res) => {
 // Récupérer tous les utilisateurs (réservé aux admins)
 exports.findAllUser = async (req, res) => {
   try {
-    const users = await User.findAll();
+    const users = await User.findAll({
+      include: [{
+        model: db.roles
+      }]
+    });
     res.status(200).send(users);
   } catch (error) {
+    console.log(error.message)
     res.status(500).send({ message: error.message });
   }
 };
@@ -128,11 +159,24 @@ exports.findAllUser = async (req, res) => {
 exports.findOneUser = async (req, res) => {
   try {
     const user_id = req.params.id;
-    const user = await User.findOne({ where: { userId: user_id } });
+    const user = await User.findOne({
+      where: { userId: user_id },
+      include: [{
+        model: db.roles
+      }]
+    });
     if (!user) {
       return res.status(404).send({ message: "User not found" });
     }
-    res.status(200).send(user);
+
+
+    const role = user.roles.map(u => {
+
+      return u.roleName;
+
+    });
+
+    res.status(200).send({ user: user, role: role });
   } catch (error) {
     res.status(500).send({ message: error.message });
   }
@@ -148,6 +192,8 @@ exports.updateUserImage = async (req, res) => {
     }
 
     const filePath = req.file.path;
+
+    console.log(filePath)
 
 
     // Update user's photo path in the database

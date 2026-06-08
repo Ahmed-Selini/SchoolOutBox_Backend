@@ -31,6 +31,7 @@ exports.findAllSupplyType = async (req, res) => {
       include: {
         model: CategoryRequest,
         attributes: ['categoryName'],
+        
       }
     });
     if (supplyTypes.length === 0) {

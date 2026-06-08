@@ -24,8 +24,8 @@ db.sequelize = sequelize;
 
 // Import models
 db.user = require("../models/user.model.js")(sequelize, Sequelize);
-db.roles = require("../models/role.model.js")(sequelize, Sequelize);
 db.post = require("../models/post.model.js")(sequelize, Sequelize);
+db.roles = require("../models/role.model.js")(sequelize, Sequelize);
 db.comment = require("../models/comments.model.js")(sequelize, Sequelize);
 db.replay = require("../models/replay.model.js")(sequelize, Sequelize);
 db.question = require("../models/question.model.js")(sequelize, Sequelize);
@@ -74,6 +74,13 @@ db.replay.belongsTo(db.user, { foreignKey: "userId" });
 
 db.user.hasMany(db.comment, { foreignKey: "userId" });
 db.comment.belongsTo(db.user, { foreignKey: "userId" });
+
+db.requestOffer.belongsToMany(db.supplyType, { through: "RequestOffer_SupplyTypes", foreignKey: "annonceId", otherKey: "typeId" });
+db.supplyType.belongsToMany(db.requestOffer, { through: "RequestOffer_SupplyTypes", foreignKey: "typeId", otherKey: "annonceId" });
+
+db.requestSupplice.belongsToMany(db.supplyType, { through: "RequestSupplice_SupplyTypes", foreignKey: "annonceId", otherKey: "typeId" });
+db.supplyType.belongsToMany(db.requestSupplice, { through: "RequestSupplice_SupplyTypes", foreignKey: "typeId", otherKey: "annonceId" });
+
 
 // Export roles
 db.ROLES = ["user", "admin", "association"];

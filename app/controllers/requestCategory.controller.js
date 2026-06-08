@@ -4,9 +4,9 @@ const CategoryRequest = db.categoryRequest;
 // Créer une nouvelle catégorie
 exports.createRequestCategory = async (req, res) => {
   try {
-    const { categoryName, categoryType } = req.body;
+    const { categoryName } = req.body;
 
-    if (!categoryName || !categoryType) {
+    if (!categoryName) {
       return res.status(400).send({ message: "Tous les champs sont obligatoires !" });
     }
 
@@ -57,7 +57,8 @@ exports.findOneRequestCategory = async (req, res) => {
 exports.updateRequestCategory = async (req, res) => {
   try {
     const category_Id = req.params.id;
-    const { categoryName, categoryType } = req.body;
+    
+    const { categoryName } = req.body;
 
     if (!category_Id) {
       return res.status(400).send({ message: "ID de catégorie non fourni !" });
@@ -68,7 +69,7 @@ exports.updateRequestCategory = async (req, res) => {
       return res.status(404).send({ message: "Catégorie non trouvée." });
     }
 
-    if (!categoryName && !categoryType) {
+    if (!categoryName) {
       return res.status(400).send({ message: "Aucune donnée à mettre à jour !" });
     }
 

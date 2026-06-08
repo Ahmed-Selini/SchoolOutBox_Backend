@@ -1,6 +1,6 @@
 const db = require("../models");
 const Post = db.post;
-const User = db.users;
+const User = db.user;
 
 // Créer un nouveau post
 exports.createPost = async (req, res) => {
@@ -12,7 +12,7 @@ exports.createPost = async (req, res) => {
     }
 
     const userId = req.userId;
-    if (!userId){
+    if (!userId) {
       return res.status(400).send({ message: "User Id must provide!" });
     }
 
@@ -33,24 +33,32 @@ exports.createPost = async (req, res) => {
 // Récupérer tous les posts
 exports.findAllPost = async (req, res) => {
   try {
-    const posts = await Post.findAll();
+    const posts = await Post.findAll({
+      include: [{
+        model: User,
+        attributes: ['userName', 'profileImage']
+      }]
+    });
+
     if (posts.length === 0) {
       return res.status(404).send({ message: "No posts found." });
     }
+
     res.status(200).send(posts);
   } catch (error) {
     res.status(500).send({ message: error.message });
   }
 };
 
+
 // Récupérer un post par ID
 exports.findOnePost = async (req, res) => {
   try {
-    const post_id=req.params.id;
+    const post_id = req.params.id;
     if (!post_id) {
       return res.status(404).send({ message: "Post ID not Provied" });
     }
-    
+
     const post = await Post.findByPk(post_id);
     if (!post) {
       return res.status(404).send({ message: "Post not found" });
@@ -70,7 +78,7 @@ exports.updatePost = async (req, res) => {
       return res.status(400).send({ message: "All fields (title, content, postDate, postType) are required!" });
     }
 
-    const post_id=req.params.id;
+    const post_id = req.params.id;
     if (!post_id) {
       return res.status(404).send({ message: "Post ID not Provied" });
     }

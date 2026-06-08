@@ -17,7 +17,7 @@ exports.createComment = async (req, res) => {
       return res.status(404).send({ message: "Post not found" });
     }
 
-    const userId = req.userId; 
+    const userId = req.userId;
     if (!userId) {
       return res.status(401).send({ message: "Unauthorized: User ID is required" });
     }
@@ -25,7 +25,7 @@ exports.createComment = async (req, res) => {
     const comment = await Comment.create({
       postId,
       commentContent,
-      userId,  
+      userId,
       commentDate: new Date()
     });
 
@@ -40,8 +40,8 @@ exports.findAllComment = async (req, res) => {
   try {
     const comments = await Comment.findAll({
       include: [
-        { model: User, attributes: ['userId', 'userName'] }, 
-        { model: Post, attributes: ['postId', 'title'] }  
+        { model: User, attributes: ['userId', 'userName', 'profileImage'] },
+        { model: Post, attributes: ['postId', 'title'] }
       ]
     });
 
@@ -64,8 +64,8 @@ exports.findOneComment = async (req, res) => {
 
     const comment = await Comment.findByPk(commentId, {
       include: [
-        { model: User, attributes: ['userId', 'userName'] },  
-        { model: Post, attributes: ['postId', 'title'] }  
+        { model: User, attributes: ['userId', 'userName'] },
+        { model: Post, attributes: ['postId', 'title'] }
       ]
     });
 
@@ -92,7 +92,7 @@ exports.updateComment = async (req, res) => {
 
     const updated = await Comment.update(
       { commentContent },
-      { where: { commentId, userId: req.userId } } 
+      { where: { commentId } }
     );
 
     if (!updated[0]) return res.status(404).send({ message: "Comment not found or unauthorized" });
@@ -112,7 +112,7 @@ exports.deleteComment = async (req, res) => {
     }
 
     const deleted = await Comment.destroy({
-      where: { commentId, userId: req.userId } // Correction ici
+      where: { commentId } // Correction ici
     });
 
     if (!deleted) return res.status(404).send({ message: "Comment not found or unauthorized" });

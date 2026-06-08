@@ -16,10 +16,6 @@ module.exports = (sequelize, Sequelize) => {
       type: Sequelize.STRING,
       allowNull: false
     },
-    categorie: {
-      type: Sequelize.STRING,
-      allowNull: false
-    },
     region: {
       type: Sequelize.STRING,
       allowNull: false

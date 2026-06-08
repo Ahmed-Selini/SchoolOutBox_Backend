@@ -1,5 +1,7 @@
 const { verifySignUp } = require("../middleware");
 const controller = require("../controllers/auth.controller");
+const multer = require("multer");
+const upload = multer();
 
 module.exports = function(app) {
   app.use(function(req, res, next) {
@@ -10,14 +12,7 @@ module.exports = function(app) {
     next();
   });
 
-  app.post(
-    "/api/auth/signup",
-    [
-      verifySignUp.checkDuplicateUsernameOrEmail,
-      verifySignUp.checkRolesExisted
-    ],
-    controller.signup
-  );
+  app.post("/api/auth/signup",upload.none(),[verifySignUp.checkDuplicateUsernameOrEmail,verifySignUp.checkRolesExisted],controller.signup);
 
   app.post("/api/auth/signin", controller.signin);
 
@@ -26,4 +21,7 @@ module.exports = function(app) {
   app.get("/api/auth/verifyEmail", controller.verifyEmail);
 
   app.post("/api/auth/request-password-reset", controller.requestPasswordReset);
+
+  app.post("/api/auth/reset-password", controller.resetPassword);
+
 };

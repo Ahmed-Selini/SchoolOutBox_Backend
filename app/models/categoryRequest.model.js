@@ -13,10 +13,6 @@ module.exports = (sequelize, Sequelize) => {
         type: Sequelize.STRING,
         allowNull: false
       },
-      categoryType: {
-        type: Sequelize.STRING,
-        allowNull: false
-      }
     });
     return CategoryRequest;
   };

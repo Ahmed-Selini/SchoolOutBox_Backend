@@ -33,7 +33,7 @@ exports.findAllReplay = async (req, res) => {
   try {
     const replays = await Replay.findAll({
       include: [
-        { model: User, attributes: ["userId", "userName"] },
+        { model: User, attributes: ["userId", "userName", "profileImage"] },
         { model: Question, attributes: ["questionId", "msgQ"] }
       ]
     });
@@ -106,13 +106,12 @@ exports.updateReplay = async (req, res) => {
 exports.deleteReplay = async (req, res) => {
   try {
     const replayId = req.params.id;
-    const userId = req.userId;
 
     if (!replayId) {
       return res.status(400).send({ message: "Replay ID not provided" });
     }
 
-    const replay = await Replay.findOne({ where: { id: replayId, userId } });
+    const replay = await Replay.findOne({ where: { replyId: replayId } });
 
     if (!replay) {
       return res.status(404).send({ message: "Replay not found or unauthorized" });
@@ -124,3 +123,4 @@ exports.deleteReplay = async (req, res) => {
     res.status(500).send({ message: error.message });
   }
 };
+

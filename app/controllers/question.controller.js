@@ -7,7 +7,7 @@ const Replay = db.replay;
 exports.createQuestion = async (req, res) => {
   try {
     const { msgQ } = req.body;
-    const userId = req.userId; 
+    const userId = req.userId;
 
     if (!msgQ) {
       return res.status(400).send({ message: "Message (msgQ) is required!" });
@@ -28,19 +28,23 @@ exports.findAllQuestion = async (req, res) => {
   try {
     const questions = await Question.findAll({
       include: [
-        { model: User, attributes: ["userId", "userName"] },
-        { model: Replay, attributes: ["replyId", "msgR"], include: [{ model: User, attributes: ["userId", "userName"] }] }
+        {
+          model: User,
+          attributes: ["userId", "userName", "profileImage"]
+        }
       ]
     });
 
     if (questions.length === 0) {
       return res.status(404).send({ message: "No questions found." });
     }
+
     res.status(200).send(questions);
   } catch (error) {
     res.status(500).send({ message: error.message });
   }
 };
+
 
 // Récupérer une question par ID avec les réponses associées
 exports.findOneQuestion = async (req, res) => {
@@ -71,7 +75,7 @@ exports.updateQuestion = async (req, res) => {
   try {
     const { msgQ } = req.body;
     const questionId = req.params.id;
-    const userId = req.userId; 
+    const userId = req.userId;
 
     if (!msgQ) {
       return res.status(400).send({ message: "Message (msgQ) is required!" });
@@ -80,7 +84,7 @@ exports.updateQuestion = async (req, res) => {
       return res.status(400).send({ message: "Question ID not provided" });
     }
 
-    const question = await Question.findOne({ where: { questionId: questionId, userId:userId } });
+    const question = await Question.findOne({ where: { questionId: questionId, userId: userId } });
 
     if (!question) {
       return res.status(404).send({ message: "Question not found or unauthorized" });
@@ -97,13 +101,12 @@ exports.updateQuestion = async (req, res) => {
 exports.deleteQuestion = async (req, res) => {
   try {
     const questionId = req.params.id;
-    const userId = req.userId;
 
     if (!questionId) {
       return res.status(400).send({ message: "Question ID not provided" });
     }
 
-    const question = await Question.findOne({ where: { id: questionId, userId } });
+    const question = await Question.findOne({ where: { questionId: questionId } });
 
     if (!question) {
       return res.status(404).send({ message: "Question not found or unauthorized" });

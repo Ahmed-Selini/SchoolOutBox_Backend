@@ -7,14 +7,14 @@ const path = require('path');
 
 const app = express();
 
-app.use(cors());
+// app.use(cors());
 /* for Angular Client (withCredentials) */
-// app.use(
-//   cors({
-//     credentials: true,
-//     origin: ["http://localhost:8081"],
-//   })
-// );
+app.use(
+  cors({
+    credentials: true,
+    origin: ["http://localhost:4200"],
+  })
+);
 
 // parse requests of content-type - application/json
 app.use(express.json());
@@ -49,6 +49,8 @@ app.get("/", (req, res) => {
 //static Images Folder
 app.use("/Images", express.static("./Images"));
 app.use(express.static(path.join(__dirname, "static")));
+// rendre le dossier 'Images' public
+app.use('/api/Images', express.static(path.join(__dirname, 'Images')));
 
 // routes
 require("./app/routes/auth.routes")(app);
